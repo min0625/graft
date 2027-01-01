@@ -1,12 +1,9 @@
-# Release pipeline (task T3.4): pushing a vX.Y.Z tag builds the six release
-# binaries and publishes them — plus SHA256SUMS — via GoReleaser
-# (.goreleaser.yaml).
 name: Release
 
 on:
   push:
     tags:
-      - "v*.*.*"
+      - 'v*.*.*'
 
 permissions:
   contents: write
@@ -18,27 +15,26 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 0 # GoReleaser needs all tags to find the previous release
+          persist-credentials: false
 
       - name: Install mise
-        uses: jdx/mise-action@v4
+        uses: jdx/mise-action@v5.8.0
 
       - name: Cache Go modules and build
-        uses: actions/cache@v4
+        uses: actions/cache@v6.1.0
         with:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          key: go-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
           restore-keys: go-${{ runner.os }}-
 
       - name: Run GoReleaser
         run: make release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # When several tags point at the same commit (e.g. v0.0.1 tagged on
-          # the v0.0.1-beta.N commit), GoReleaser's tag auto-detection may pick
-          # the wrong one; pin it to the tag that triggered this run.
+          # When several tags point at the same commit, GoReleaser may pick the wrong one.
           GORELEASER_CURRENT_TAG: ${{ github.ref_name }}

@@ -1,46 +1,37 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
+# Binaries
 *.exe
 *.exe~
 *.dll
 *.so
 *.dylib
 
-# Test binary, built with `go test -c`
+# Test binaries from `go test -c`
 *.test
 
-# Code coverage profiles and other test artifacts
+# Coverage output
 *.out
 *.coverprofile
+coverage.html
 profile.cov
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
+# Build output
+bin/
+dist/
 
-# Go workspace file
+# Go workspace files
 go.work
 go.work.sum
 
-# env file
+# Environment files
 .env
-
-# Editor/IDE
-# .idea/
-# .vscode/
-
-# Output of go build
-bin/
-
-# GoReleaser output
-dist/
 
 # Local configuration files
 *.local.*
-*.local/
 *.local
 
-# Serena MCP tool local state
+# Serena local state
 .serena/cache/
 .serena/memories/
+
+# macOS
+.DS_Store

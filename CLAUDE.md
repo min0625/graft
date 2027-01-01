@@ -14,13 +14,13 @@ Spec ↔ implementation conformance is machine-enforced by two tests:
 
 ## Commands
 
-Tool versions are managed by [mise](https://mise.jdx.dev/) ([mise.toml](mise.toml)): Go 1.26.4, golangci-lint 2.12.2.
+Tool versions are pinned in [mise.toml](mise.toml) (Go, golangci-lint, gitleaks, goreleaser and prek); run `mise install` to set them up.
 
 ```bash
-make check            # check-tidy + lint under GOOS=linux and GOOS=windows (CI runs tests as a separate step)
+make check            # every prek hook over all tracked files (CI gate); the formatting hooks may rewrite files
 make test             # go test -race -failfast ./...
-make lint             # golangci-lint config verify + run (host GOOS only, for quick local iteration)
-make fix              # go mod tidy + golangci-lint --fix under GOOS=linux and GOOS=windows
+make lint             # golangci-lint config verify + run under GOOS=linux and GOOS=windows (LINT_GOOS=linux for one)
+make fix              # go mod tidy + golangci-lint --fix under both GOOS, then re-runs lint
 make check-tidy       # go mod tidy -diff
 make cover            # coverage profile (coverage.out) + per-function summary
 make build            # build binary to ./bin/graft
@@ -31,7 +31,22 @@ make release-snapshot # goreleaser release --snapshot --clean (dry-run)
 go test -race -run TestName ./internal/somepkg/
 ```
 
-Lint only checks code changed since `NEW_FROM_REV` (default `HEAD`); CI runs `make check NEW_FROM_REV=origin/main`. To lint the whole repo, run `golangci-lint run ./...` directly.
+[.pre-commit-config.yaml](.pre-commit-config.yaml) is the single source of truth for what gets checked: `prek` runs it on `git commit`, and `make check` runs the same hooks over all tracked files. `check-tidy`, `lint` and `test` are hooks too, so never use `make check` as a hook entry: it would recurse.
+
+Lint only checks files changed since `NEW_FROM_REV` (default `HEAD`); CI passes `HEAD^`, which is `main` before the change. Before opening a PR, run `make check NEW_FROM_REV=origin/main`. To lint the whole repo, run `golangci-lint run ./...` directly.
+
+### Upgrading tools and actions
+
+- Tools: change the version in `mise.toml`, run `mise lock`, and commit both files; CI installs with `--locked` and fails if they disagree. For Go, change `go.mod` too: it names the version that builds the releases. Dependabot does not cover mise.
+- Actions: after changing any `uses:`, or adding or renaming a workflow, run `gh actions-lock` and commit `.github/workflows/actions.lock`; never edit that file by hand. Dependabot opens monthly pull requests for action updates.
+
+### CI
+
+- `check.yml`: `make check` on Linux, and `go test` on macOS and Windows. It also runs on `main`, to fill the caches that pull requests read.
+- `coverage.yml`: `make cover` and the Codecov upload.
+- `codeql.yml`: CodeQL for Go and the workflow files.
+- `verify-lockfile.yml`: checks `actions.lock`.
+- `release.yml`: GoReleaser, on a `v*.*.*` tag.
 
 ## Planned architecture (design spec §5)
 
@@ -54,6 +69,6 @@ Key invariants from the spec:
 
 ## Conventions
 
-- Every Go file starts with the license header: `// Copyright 2026 The Graft Authors` (the `goheader` linter is enabled).
+- Every Go file starts with the license header: `// Copyright 2026 The Graft Authors` (the `goheader` linter checks it and accepts any 20xx year).
 - The golangci-lint config ([.golangci.yaml](.golangci.yaml)) is strict and curated: gofumpt + golines (120 cols), `wsl_v5`, `testpackage` (tests go in `_test` packages), `interface{}` is rewritten to `any`. Run `make fix` before committing.
 - The project is still open to design changes — better alternatives to the current spec are welcome to propose, but keep all documents (spec, translations, READMEs, tasks) in sync when anything changes.
