@@ -13,24 +13,13 @@ build:
 	mkdir -p ./bin/
 	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" -o ./bin/ ./cmd/graft
 
-# golangci-lint also fails on an unknown revision, but it reports every issue in the repository. This
-# guard gives a clear message instead.
-.PHONY: check-rev
-check-rev:
-	@git rev-parse --verify --quiet '$(NEW_FROM_REV)^{commit}' >/dev/null || \
-		{ echo "NEW_FROM_REV=$(NEW_FROM_REV) is not a valid revision" >&2; exit 1; }
-
-# Tidy first: a stale go.mod fails the type check, and then --fix repairs nothing. Tidy again after:
-# exptostd can replace the last x/exp import. The final lint reports what --fix could not repair.
 .PHONY: fix
-fix: check-rev
+fix:
 	go mod tidy
 	for goos in $(LINT_GOOS); do GOOS=$$goos golangci-lint run --new-from-rev=$(NEW_FROM_REV) --fix ./... || exit 1; done
-	go mod tidy
-	@$(MAKE) --no-print-directory lint
 
 .PHONY: lint
-lint: check-rev
+lint:
 	golangci-lint config verify
 	for goos in $(LINT_GOOS); do GOOS=$$goos golangci-lint run --new-from-rev=$(NEW_FROM_REV) ./... || exit 1; done
 
