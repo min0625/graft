@@ -1,0 +1,82 @@
+name: Check
+
+# Also run on main: a pull request can read only its own caches and those of main.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks-history scans all commits, and lint compares with HEAD^
+          persist-credentials: false
+
+      - name: Install mise
+        uses: jdx/mise-action@v5.8.0
+
+      - name: Cache Go modules and build
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          # Separate from Coverage, which builds the packages with coverage instrumentation.
+          key: go-check-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
+          restore-keys: go-check-${{ runner.os }}-
+
+      # HEAD^ is main before the change, for a pull request and for a squash merge.
+      - name: Run check
+        run: make check NEW_FROM_REV=HEAD^
+
+  # The check job already runs the tests on Linux.
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-latest
+          - windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Go with mise
+        uses: jdx/mise-action@v5.8.0
+        with:
+          install_args: go
+
+      - name: Cache Go modules and build
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/Library/Caches/go-build
+            ~/AppData/Local/go-build
+          key: go-check-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
+          restore-keys: go-check-${{ runner.os }}-
+
+      # Same flags as `make test`. Not run through make, because windows-latest has no GNU make.
+      - name: Run tests
+        run: go test -race -failfast ./...

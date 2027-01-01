@@ -1,12 +1,11 @@
-# Leading "v" is stripped to match goreleaser's {{.Version}}, so `graft --version`
-# prints the same string for local builds and released binaries.
+# Strip the leading "v" like GoReleaser's {{.Version}}, so that `graft --version` prints the same
+# string for local builds and released binaries.
 VERSION ?= $(shell (git describe --tags --exact-match 2>/dev/null || git rev-parse --short HEAD) | sed 's/^v//')
 COMMIT ?= $(shell git rev-parse HEAD)
 LDFLAGS ?= -s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT)
 NEW_FROM_REV ?= HEAD
 
-# GOOS values that carry build-tagged source (currently just linkdir_windows.go);
-# check/fix lint under each so tagged files aren't silently skipped.
+# Lint under each GOOS that has build-tagged source, so that no file is skipped.
 LINT_GOOS ?= linux windows
 
 .PHONY: build
@@ -22,7 +21,7 @@ fix:
 .PHONY: lint
 lint:
 	golangci-lint config verify
-	golangci-lint run --new-from-rev=$(NEW_FROM_REV) ./...
+	for goos in $(LINT_GOOS); do GOOS=$$goos golangci-lint run --new-from-rev=$(NEW_FROM_REV) ./... || exit 1; done
 
 .PHONY: test
 test:
@@ -41,10 +40,10 @@ cover-html: cover
 check-tidy:
 	go mod tidy -diff
 
+# NEW_FROM_REV given on the command line reaches the `make lint` hook through MAKEFLAGS.
 .PHONY: check
-check: check-tidy
-	golangci-lint config verify
-	for goos in $(LINT_GOOS); do GOOS=$$goos golangci-lint run --new-from-rev=$(NEW_FROM_REV) ./... || exit 1; done
+check:
+	prek run --all-files --show-diff-on-failure
 
 .PHONY: release
 release:
