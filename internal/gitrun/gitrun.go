@@ -198,7 +198,7 @@ func RemoveAll(path string) error {
 		return nil
 	}
 
-	//nolint:errcheck,gosec // Best-effort permission fixing; the retry reports failures.
+	//nolint:errcheck // Best-effort permission fixing; the retry reports failures.
 	filepath.WalkDir(path, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil //nolint:nilerr // Keep walking what is reachable.

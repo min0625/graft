@@ -22,7 +22,7 @@ func linkDir(target, link string) error {
 	}
 
 	if err := setJunction(link, target); err != nil {
-		os.Remove(link) //nolint:errcheck,gosec // Best-effort cleanup; setJunction error wins.
+		os.Remove(link) //nolint:errcheck // Best-effort cleanup; setJunction error wins.
 		return fmt.Errorf("set junction: %w", err)
 	}
 
@@ -74,7 +74,7 @@ func setJunction(link, target string) error {
 	if err != nil {
 		return fmt.Errorf("open for reparse: %w", err)
 	}
-	defer windows.CloseHandle(h) //nolint:errcheck
+	defer windows.CloseHandle(h) //nolint:errcheck // Nothing useful to do if closing fails.
 
 	pathBufLen := subBytes + 2 + 2
 	buf := make([]byte, 16+pathBufLen)

@@ -60,7 +60,7 @@ func writeTag(root string) error {
 		return fmt.Errorf("write cache tag: %w", err)
 	}
 
-	defer f.Close() //nolint:errcheck
+	defer f.Close() //nolint:errcheck // A truncated tag only affects backup tools.
 
 	if _, err := f.WriteString(tagContent); err != nil {
 		return fmt.Errorf("write cache tag: %w", err)

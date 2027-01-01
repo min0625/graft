@@ -59,7 +59,7 @@ func Acquire(ctx context.Context, root string, warn io.Writer) (release func(), 
 		}
 
 		if locked {
-			return func() { fl.Unlock() }, nil //nolint:errcheck,gosec // Releasing an advisory lock is best effort.
+			return func() { fl.Unlock() }, nil //nolint:errcheck // Releasing an advisory lock is best effort.
 		}
 
 		if !warned && time.Since(start) >= warnAfter {

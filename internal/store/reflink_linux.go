@@ -28,8 +28,8 @@ func reflink(src, dst string, mode fs.FileMode) error {
 	}
 
 	if err := unix.IoctlFileClone(int(out.Fd()), int(in.Fd())); err != nil {
-		out.Close()    //nolint:errcheck,gosec // The clone error wins.
-		os.Remove(dst) //nolint:errcheck,gosec // Best-effort cleanup of the empty file.
+		out.Close()    //nolint:errcheck // The clone error wins.
+		os.Remove(dst) //nolint:errcheck // Best-effort cleanup of the empty file.
 
 		return err
 	}

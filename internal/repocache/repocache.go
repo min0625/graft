@@ -457,5 +457,5 @@ func lock(ctx context.Context, cacheRoot, repo string) (func(), error) {
 		return nil, fmt.Errorf("acquire repo fetch lock: %w", err)
 	}
 
-	return func() { fl.Unlock() }, nil //nolint:errcheck,gosec // Releasing an advisory lock is best effort.
+	return func() { fl.Unlock() }, nil //nolint:errcheck // Releasing an advisory lock is best effort.
 }

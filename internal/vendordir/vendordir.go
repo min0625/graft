@@ -140,10 +140,10 @@ func Reconcile(
 		// even with the cwd inside staging, stranding the caller's shell right
 		// after an error told it to cd out and re-run.
 		if cwdInsideErr("remove", stagingLabel, staging) == nil {
-			gitrun.RemoveAll(staging) //nolint:errcheck,gosec // Best-effort cleanup on error paths.
+			gitrun.RemoveAll(staging) //nolint:errcheck // Best-effort cleanup on error paths.
 		}
 
-		os.Remove(vendorAbs) //nolint:errcheck,gosec // Only succeeds on an empty directory.
+		os.Remove(vendorAbs) //nolint:errcheck // Only succeeds on an empty directory.
 	}()
 
 	var result Result
@@ -277,7 +277,7 @@ func installLinkDep(staging, destAbs string, dep lockfile.LockedDep, seq int, op
 			return fmt.Errorf("link %q: move into place: %w", dep.Name, errors.Join(err, linkErr))
 		}
 
-		gitrun.RemoveAll(link) //nolint:errcheck,gosec // Best-effort; destAbs now holds the link.
+		gitrun.RemoveAll(link) //nolint:errcheck // Best-effort; destAbs now holds the link.
 	}
 
 	return links.Register(opts.LinksDir, destAbs, dep.Hash)
@@ -496,7 +496,7 @@ func install(staging, storePath, destAbs string, dep lockfile.LockedDep, seq int
 
 	if got != dep.Hash {
 		// Drop the corrupted entry so the next run re-fetches it.
-		gitrun.RemoveAll(storePath) //nolint:errcheck,gosec // Best-effort; the integrity error wins.
+		gitrun.RemoveAll(storePath) //nolint:errcheck // Best-effort; the integrity error wins.
 
 		return corruptedStoreErr(dep, got)
 	}
@@ -625,7 +625,7 @@ func restoreParked(old, dest string) {
 
 	// A failed copy fallback may have left dest as a partial, non-empty
 	// tree, which would block renaming old back over it — clear it first.
-	gitrun.RemoveAll(dest) //nolint:errcheck,gosec // Best-effort restore.
+	gitrun.RemoveAll(dest) //nolint:errcheck // Best-effort restore.
 
 	if err := renameFile(old, dest); err == nil {
 		return
@@ -640,8 +640,8 @@ func restoreParked(old, dest string) {
 	// block this rename (renaming onto an existing directory fails on every
 	// OS), and a failing install returns before removeExtras ever reaps it —
 	// it is by definition older than the tree being saved now, so clear it.
-	gitrun.RemoveAll(dest + backupSuffix) //nolint:errcheck,gosec // Best-effort.
-	renameFile(old, dest+backupSuffix)    //nolint:errcheck,gosec // Best-effort; nothing more we can do.
+	gitrun.RemoveAll(dest + backupSuffix) //nolint:errcheck // Best-effort.
+	renameFile(old, dest+backupSuffix)    //nolint:errcheck // Best-effort; nothing more we can do.
 }
 
 // cwdInsideErr reports a clear error when the process's current working
@@ -831,7 +831,7 @@ func copyFile(src, dst string, mode fs.FileMode) error {
 	}
 
 	if _, err := io.Copy(out, in); err != nil {
-		out.Close() //nolint:errcheck,gosec // The copy error wins.
+		out.Close() //nolint:errcheck // The copy error wins.
 
 		return err
 	}
