@@ -97,7 +97,7 @@ occur, the higher code (2) wins.`,
 				fmt.Fprintf(w, "%s %s\t%s\t%s\n", mark, row[0], row[1], row[2])
 			}
 
-			w.Flush() //nolint:errcheck,gosec // CLI output, like printf.
+			w.Flush() //nolint:errcheck // CLI output, like printf.
 
 			if exit != clierr.CodeSuccess {
 				// The status lines above are the output.

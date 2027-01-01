@@ -136,7 +136,8 @@ func installOptions(mode vendordir.Mode) (vendordir.Options, error) {
 		// skipped paths are discarded here.
 		_, _, err := fetcher.Fetch(
 			ctx, cacheRoot, dep.Name, dep.Repo, dep.Commit, dep.Version, dep.Subdir, dst,
-			dep.Symlinks == config.SymlinksSkip)
+			dep.Symlinks == config.SymlinksSkip,
+		)
 
 		return err
 	}

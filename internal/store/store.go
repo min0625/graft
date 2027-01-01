@@ -140,7 +140,7 @@ func copyFile(src, dst string, mode fs.FileMode) error {
 	}
 
 	if _, err := io.Copy(out, in); err != nil {
-		out.Close() //nolint:errcheck,gosec // The copy error wins.
+		out.Close() //nolint:errcheck // The copy error wins.
 
 		return err
 	}

@@ -86,7 +86,8 @@ func TestLock_changedRepoReResolves(t *testing.T) {
 	other := newFixtureRemote(t)
 
 	writeProjectFile(t, dir, "graft.toml", strings.Replace(
-		manifestFor(f, tagV1), f.repo.URL(), other.repo.URL(), 1))
+		manifestFor(f, tagV1), f.repo.URL(), other.repo.URL(), 1,
+	))
 	mustRunGraft(t, "lock")
 
 	got := loadLockFor(t, dir).Deps[0]
@@ -273,7 +274,7 @@ func TestLockCheck_doesNotModifyLock(t *testing.T) {
 
 	writeProjectFile(t, dir, "graft.toml", manifestFor(f, tagV2))
 
-	runGraft(t, "lock", "--check") //nolint:errcheck,gosec // exit 2 expected, not a test failure
+	runGraft(t, "lock", "--check") //nolint:errcheck // exit 2 expected, not a test failure
 
 	afterStat, err := os.Stat(filepath.Join(dir, lockfile.Filename))
 	if err != nil {

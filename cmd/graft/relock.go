@@ -143,7 +143,8 @@ func fetchHash(ctx context.Context, dep config.Dep, commit string) (string, erro
 	dst := filepath.Join(holder, "tree")
 
 	_, skipped, err := fetcher.Fetch(
-		ctx, cacheRoot, dep.Name, dep.Repo, commit, dep.Version, dep.Subdir, dst, dep.SkipSymlinks())
+		ctx, cacheRoot, dep.Name, dep.Repo, commit, dep.Version, dep.Subdir, dst, dep.SkipSymlinks(),
+	)
 	if err != nil {
 		return "", err
 	}

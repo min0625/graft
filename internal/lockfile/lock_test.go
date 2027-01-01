@@ -197,10 +197,12 @@ commit = %q
 hash = %q
 `
 
+	const digest = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
 	good := []any{
 		"dep", "github.com/org/dep", "v1.0.0",
 		"a3f8c21d4e8f1b2c3d4e5f6a7b8c9d0e1f2a3b4c",
-		"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+		"sha256:" + digest,
 	}
 
 	cases := map[string][]any{
@@ -210,14 +212,14 @@ hash = %q
 		"empty commit":   {good[0], good[1], good[2], "", good[4]},
 		"short commit":   {good[0], good[1], good[2], "abc123", good[4]},
 		"empty hash":     {good[0], good[1], good[2], good[3], ""},
-		"hash no prefix": {good[0], good[1], good[2], good[3], strings.TrimPrefix(good[4].(string), "sha256:")},
+		"hash no prefix": {good[0], good[1], good[2], good[3], digest},
 		"hash short":     {good[0], good[1], good[2], good[3], "sha256:abc"},
 		"hash uppercase prefix": {
 			good[0],
 			good[1],
 			good[2],
 			good[3],
-			"SHA256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"SHA256:" + digest,
 		},
 	}
 
