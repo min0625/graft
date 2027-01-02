@@ -103,7 +103,7 @@ func Materialize(storePath, dst string) error {
 			return err
 		}
 
-		return copyOrReflink(p, target, writableMode(info.Mode()))
+		return copyFile(p, target, writableMode(info.Mode()))
 	})
 }
 
@@ -117,16 +117,9 @@ func writableMode(mode fs.FileMode) fs.FileMode {
 	return 0o644
 }
 
-// copyOrReflink reflinks src to dst when the filesystem supports it, falling
-// back to a plain byte copy.
-func copyOrReflink(src, dst string, mode fs.FileMode) error {
-	if err := reflink(src, dst, mode); err == nil {
-		return nil
-	}
-
-	return copyFile(src, dst, mode)
-}
-
+// copyFile copies src to dst. On Linux, io.Copy uses copy_file_range, which
+// btrfs and XFS serve as a copy-on-write reflink (spec §5.4), so no
+// platform-specific code is needed.
 func copyFile(src, dst string, mode fs.FileMode) error {
 	in, err := os.Open(src) //nolint:gosec // The path comes from the store tree.
 	if err != nil {
